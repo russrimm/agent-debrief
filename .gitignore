@@ -23,6 +23,10 @@ ponytail-*.gif
 
 # Generated local dashboards and exports may contain private session information.
 copilot-board.html
+agent-debrief-summary.md
+agent-debrief-summary.csv
+agent-debrief-card.png
+agent-debrief-card.svg
 agent-outcomes-summary.md
 agent-outcomes-summary.csv
 agent-outcomes-card.png

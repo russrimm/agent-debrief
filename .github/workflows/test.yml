@@ -35,7 +35,7 @@ jobs:
       - name: Run tests
         run: npm test
 
-      - name: Run Agent Outcomes dashboard tests
+      - name: Run Agent Debrief dashboard tests
         run: npm run test:dashboard
 
       - name: Run benchmark selftest

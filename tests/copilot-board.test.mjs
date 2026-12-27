@@ -29,7 +29,7 @@ test('exports summaries safely as Markdown and CSV', () => {
 })
 
 test('imports only outcome counts from a local ledger snapshot', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'agent-outcomes-ledger-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'agent-debrief-ledger-'))
   const git = (...args) => execFileSync('git', ['-C', dir, '-c', 'commit.gpgsign=false', '-c', `core.hooksPath=${path.join(dir, 'no-hooks')}`, ...args], { stdio: 'pipe' })
   try {
     git('init', '-q')
@@ -56,20 +56,24 @@ test('imports only outcome counts from a local ledger snapshot', () => {
     `)
     db.close()
     const env = { ...process.env, HOME: home, USERPROFILE: home }
-    for (const key of ['AGENT_OUTCOMES_REPO', 'AGENT_OUTCOMES_REF', 'PONYTAIL_OUTCOMES_REPO', 'PONYTAIL_OUTCOMES_REF']) delete env[key]
+    for (const key of ['AGENT_DEBRIEF_REPO', 'AGENT_DEBRIEF_REF', 'AGENT_OUTCOMES_REPO', 'AGENT_OUTCOMES_REF', 'PONYTAIL_OUTCOMES_REPO', 'PONYTAIL_OUTCOMES_REF']) delete env[key]
     const run = variables => spawnSync(process.execPath, [
       '--experimental-strip-types', fileURLToPath(new URL('../scripts/copilot-board.mjs', import.meta.url)),
     ], { env: { ...env, ...variables }, encoding: 'utf8' })
-    const output = path.join(home, '.config', 'agent-outcomes', 'copilot-board.html')
-    const modern = run({ AGENT_OUTCOMES_REPO: dir, AGENT_OUTCOMES_REF: 'HEAD', PONYTAIL_OUTCOMES_REPO: 'invalid', PONYTAIL_OUTCOMES_REF: 'invalid' })
+    const output = path.join(home, '.config', 'agent-debrief', 'copilot-board.html')
+    const modern = run({ AGENT_DEBRIEF_REPO: dir, AGENT_DEBRIEF_REF: 'HEAD', AGENT_OUTCOMES_REPO: 'invalid', AGENT_OUTCOMES_REF: 'invalid', PONYTAIL_OUTCOMES_REPO: 'invalid', PONYTAIL_OUTCOMES_REF: 'invalid' })
     assert.equal(modern.status, 0, modern.stderr)
     assert.doesNotMatch(modern.stderr, /deprecated/)
+    assert.match(readFileSync(output, 'utf8'), /"commits":1,"merged":1,"releases":0/)
+    const previous = run({ AGENT_OUTCOMES_REPO: dir, AGENT_OUTCOMES_REF: 'HEAD', PONYTAIL_OUTCOMES_REPO: 'invalid', PONYTAIL_OUTCOMES_REF: 'invalid' })
+    assert.equal(previous.status, 0, previous.stderr)
+    assert.match(previous.stderr, /deprecated/)
     assert.match(readFileSync(output, 'utf8'), /"commits":1,"merged":1,"releases":0/)
     const legacy = run({ PONYTAIL_OUTCOMES_REPO: dir, PONYTAIL_OUTCOMES_REF: 'HEAD' })
     assert.equal(legacy.status, 0, legacy.stderr)
     assert.match(legacy.stderr, /deprecated/)
     assert.match(readFileSync(output, 'utf8'), /"commits":1,"merged":1,"releases":0/)
-    const disabled = run({ AGENT_OUTCOMES_REPO: '', PONYTAIL_OUTCOMES_REPO: 'invalid' })
+    const disabled = run({ AGENT_DEBRIEF_REPO: '', AGENT_OUTCOMES_REPO: 'invalid', PONYTAIL_OUTCOMES_REPO: 'invalid' })
     assert.equal(disabled.status, 0, disabled.stderr)
     assert.doesNotMatch(disabled.stderr, /deprecated/)
   } finally {
@@ -78,7 +82,7 @@ test('imports only outcome counts from a local ledger snapshot', () => {
 })
 
 test('builds a board from recorded usage and known test results', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'agent-outcomes-copilot-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'agent-debrief-copilot-'))
   const file = path.join(dir, 'history.db')
   try {
     const db = new DatabaseSync(file)
@@ -117,7 +121,7 @@ test('builds a board from recorded usage and known test results', () => {
     assert.match(html, /1 sessions without usage records omitted/)
     assert.match(html, /Known credit value/)
     assert.match(html, /not a bill/)
-    assert.match(html, /<title>Agent Outcomes<\/title>/)
+    assert.match(html, /<title>Agent Debrief<\/title>/)
     assert.doesNotMatch(html, /pt-logo/)
     assert.match(html, /Models and token usage/)
     assert.match(html, /Cache reads and writes are included in input/)
@@ -127,11 +131,11 @@ test('builds a board from recorded usage and known test results', () => {
     const copilotDir = path.join(dir, '.copilot')
     mkdirSync(copilotDir)
     copyFileSync(file, path.join(copilotDir, 'session-store.db'))
-    const { PONYTAIL_OUTCOMES_REPO, PONYTAIL_OUTCOMES_REF, AGENT_OUTCOMES_REPO, AGENT_OUTCOMES_REF, ...env } = process.env
+    const { AGENT_DEBRIEF_REPO, AGENT_DEBRIEF_REF, PONYTAIL_OUTCOMES_REPO, PONYTAIL_OUTCOMES_REF, AGENT_OUTCOMES_REPO, AGENT_OUTCOMES_REF, ...env } = process.env
     const stdout = execFileSync(process.execPath, [
       '--experimental-strip-types', fileURLToPath(new URL('../scripts/copilot-board.mjs', import.meta.url)),
     ], { env: { ...env, HOME: dir, USERPROFILE: dir }, encoding: 'utf8' })
-    const output = path.join(dir, '.config', 'agent-outcomes', 'copilot-board.html')
+    const output = path.join(dir, '.config', 'agent-debrief', 'copilot-board.html')
     assert.ok(stdout.includes(`Created ${output} (`))
     assert.ok(existsSync(output))
     assert.equal(existsSync(path.join(dir, '.config', 'ponytail', 'copilot-board.html')), false)
@@ -185,7 +189,7 @@ test('reports only recognizable completed test summaries', () => {
 })
 
 test('splits a session by the local day each request finished', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'agent-outcomes-days-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'agent-debrief-days-'))
   const file = path.join(dir, 'history.db')
   const at = (day, hour, minute, second = 0) => new Date(2026, 11, day, hour, minute, second).toISOString()
   const minute = (day, hour, min) => Math.floor(new Date(2026, 11, day, hour, min).getTime() / 60000)
@@ -306,7 +310,7 @@ test('a session ID whose last group is all digits still keeps its chat identity'
 })
 
 test('fetches the ledger ref only when asked', () => {
-  const dir = mkdtempSync(path.join(tmpdir(), 'agent-outcomes-fetch-'))
+  const dir = mkdtempSync(path.join(tmpdir(), 'agent-debrief-fetch-'))
   const git = (cwd, ...args) => execFileSync('git', ['-C', cwd, '-c', 'commit.gpgsign=false', '-c', `core.hooksPath=${path.join(dir, 'no-hooks')}`, '-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', ...args], { encoding: 'utf8', stdio: 'pipe' }).trim()
   try {
     const origin = path.join(dir, 'origin'), clone = path.join(dir, 'clone')

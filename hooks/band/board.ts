@@ -221,7 +221,7 @@ export function formatSummary(rows: string[][], format: string) {
     return [['Metric', 'Value'], ...rows].map(row => row.map(cell).join(',')).join('\n')
   }
   const plain = (value: string) => String(value).replace(/[\r\n]+/g, ' ').replace(/[|]/g, '\\|')
-  return '# Agent Outcomes local summary\n\n' + rows.map(row => '- **' + plain(row[0]) + ':** ' + plain(row[1])).join('\n') + '\n'
+  return '# Agent Debrief local summary\n\n' + rows.map(row => '- **' + plain(row[0]) + ':** ' + plain(row[1])).join('\n') + '\n'
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -1019,14 +1019,14 @@ const APP = `(function () {
   }
   function exportSummary(format) {
     var text = formatSummary(summaryRows(), format)
-    download(new Blob([text], { type: format === 'csv' ? 'text/csv;charset=utf-8' : 'text/markdown;charset=utf-8' }), 'agent-outcomes-summary.' + format)
+    download(new Blob([text], { type: format === 'csv' ? 'text/csv;charset=utf-8' : 'text/markdown;charset=utf-8' }), 'agent-debrief-summary.' + format)
   }
   function cardText() { return new XMLSerializer().serializeToString(byId('card').cloneNode(true)) }
-  function saveSvg() { download(new Blob([cardText()], { type: 'image/svg+xml' }), 'agent-outcomes-card.svg') }
+  function saveSvg() { download(new Blob([cardText()], { type: 'image/svg+xml' }), 'agent-debrief-card.svg') }
   function savePng() {
     var img = new Image()
     img.onload = function () {
-      try { var c = document.createElement('canvas'); c.width = 1200; c.height = 630; c.getContext('2d').drawImage(img, 0, 0); c.toBlob(function (b) { b ? download(b, 'agent-outcomes-card.png') : saveSvg() }) } catch (e) { saveSvg() }
+      try { var c = document.createElement('canvas'); c.width = 1200; c.height = 630; c.getContext('2d').drawImage(img, 0, 0); c.toBlob(function (b) { b ? download(b, 'agent-debrief-card.png') : saveSvg() }) } catch (e) { saveSvg() }
     }
     img.onerror = saveSvg
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cardText())
@@ -1073,12 +1073,12 @@ const APP = `(function () {
     b.title = 'Theme: ' + choice
   }
   var saved = 'dark'
-  try { saved = localStorage.getItem('agent-outcomes-theme') || localStorage.getItem('ponytail-board-theme') || 'dark' } catch (e) {}
+  try { saved = localStorage.getItem('agent-debrief-theme') || localStorage.getItem('agent-outcomes-theme') || localStorage.getItem('ponytail-board-theme') || 'dark' } catch (e) {}
   applyTheme(THEMES.indexOf(saved) >= 0 ? saved : 'dark')
   byId('theme').addEventListener('click', function () {
     var next = THEMES[(THEMES.indexOf(byId('theme').getAttribute('data-choice')) + 1) % THEMES.length]
     applyTheme(next)
-    try { localStorage.setItem('agent-outcomes-theme', next) } catch (e) {}
+    try { localStorage.setItem('agent-debrief-theme', next) } catch (e) {}
   })
 
   var tree = (${navigation.toString()})(D.tasks)
@@ -1103,11 +1103,11 @@ const CARD = `<svg id="card" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120
 <defs>${PALETTE.map((c, i) => `<linearGradient id="cf${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".95"/><stop offset="1" stop-color="${c}" stop-opacity=".55"/></linearGradient>`).join('')}<filter id="cglow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="12"/></filter><radialGradient id="chalo" cx=".62" cy=".8" r=".6"><stop offset="0" stop-color="#5fe08a" stop-opacity=".16"/><stop offset="1" stop-color="#5fe08a" stop-opacity="0"/></radialGradient></defs>
 <rect width="1200" height="630" fill="#070707"/><rect width="1200" height="630" fill="url(#chalo)"/>
 <g id="c-stream"></g><rect y="600" width="1200" height="30" fill="#070707"/>
-<text x="72" y="98" font-family="${MONO}" font-size="28" font-weight="600" fill="#f3f2ee">Agent Outcomes</text>
+<text x="72" y="98" font-family="${MONO}" font-size="28" font-weight="600" fill="#f3f2ee">Agent Debrief</text>
 <text id="c-scope" x="1128" y="98" text-anchor="end" font-size="20" fill="#8d8b84"></text>
 <text x="72" y="196" font-size="22" fill="#8d8b84">Agent time</text><text id="c-time" x="66" y="292" font-family="${MONO}" font-size="104" font-weight="600" letter-spacing="-5" fill="#f3f2ee"></text>
 ${cardStat(172, 'Known cost', 'c-cost')}${cardStat(228, 'Tokens', 'c-tokens')}${cardStat(284, 'Sessions', 'c-sessions')}
-<text id="c-source" x="72" y="621" font-family="${MONO}" font-size="15" fill="#5e5c55">measured in Claude Code</text><text x="1128" y="621" text-anchor="end" font-family="${MONO}" font-size="15" fill="#5fe08a">Agent Outcomes</text></svg>`
+<text id="c-source" x="72" y="621" font-family="${MONO}" font-size="15" fill="#5e5c55">measured in Claude Code</text><text x="1128" y="621" text-anchor="end" font-family="${MONO}" font-size="15" fill="#5fe08a">Agent Debrief</text></svg>`
 
 // JSON inside a script block: "<" is escaped so no name can close the block.
 const json = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029')
@@ -1120,10 +1120,10 @@ const SEARCH_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"
 export function boardHtml(tasks: Task[], now: number, metadata = '', footer = "Measured by ponytail's band in Claude Code. Cost is the API-priced cost Claude Code reports (/cost), not a bill. Subagent details never add to the saved total. Separate subagent prices are unavailable.", costLabel = 'Known cost', sourceLabel = 'measured in Claude Code', outcomes?: Outcomes): string {
   const seg = (attr: string, items: [string, string][], on: string) =>
     items.map(([value, label]) => `<button type="button" data-${attr}="${value}"${value === on ? ' class="on"' : ''}>${esc(label)}</button>`).join('')
-  return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Outcomes</title><style>${CSS}</style></head>
+  return `<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agent Debrief</title><style>${CSS}</style></head>
 <body>
 <div class="app">
-<aside class="side"><div class="brand">Agent Outcomes</div><div class="side-label">Projects</div><nav id="projects" aria-label="Projects and chats"></nav><div class="side-foot"><div class="foot-text">Local board<br>${esc(day(now))}</div><span class="foot-sep"></span>${THEME_BUTTON}</div></aside>
+<aside class="side"><div class="brand">Agent Debrief</div><div class="side-label">Projects</div><nav id="projects" aria-label="Projects and chats"></nav><div class="side-foot"><div class="foot-text">Local board<br>${esc(day(now))}</div><span class="foot-sep"></span>${THEME_BUTTON}</div></aside>
 <main>
 <div class="top"><div><div class="crumb">Board / <b id="crumb"></b></div><h1 tabindex="-1" id="title"></h1><p id="subtitle"></p></div>
 <div class="actions"><div class="seg" role="group" aria-label="Period">${seg('period', [['7', '7d'], ['30', '30d'], ['90', '90d'], ['0', 'All']], '7')}</div><button type="button" class="btn" id="export-md">Export Markdown</button><button type="button" class="btn" id="export-csv">Export CSV</button><button type="button" class="btn" id="share">Share card</button></div></div>
