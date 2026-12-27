@@ -176,7 +176,7 @@ describe('board', () => {
     expect(html).toContain('\\u003cscript>alert(1)\\u003c/script>')
     expect(html).toContain('not a bill')
     expect(html).toContain('id="card"')
-    expect(html).toContain('<title>Agent Outcomes</title>')
+    expect(html).toContain('<title>Agent Debrief</title>')
     expect(html).not.toContain('pt-logo')
     expect(html).toContain('id="c-time"')
     expect(html).not.toContain('innerHTML')

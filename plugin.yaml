@@ -14,6 +14,7 @@ provides_commands:
   - ponytail-help
   - ponytail-task-to-pr
 provides_skills:
+  - agent-debrief
   - agent-outcomes
   - ponytail
   - ponytail-board

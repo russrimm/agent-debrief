@@ -1,10 +1,10 @@
-# Agent Outcomes
+# Agent Debrief
 
 A local dashboard for exploring GitHub Copilot session usage alongside repository outcomes. See which projects and models were active, review recent test summaries, and export a snapshot without running a web server.
 
 > **Screenshots use fictional projects and usage.** The dashboard is a local snapshot, not an invoice or a measure of developer productivity.
 
-![Agent Outcomes dashboard overview showing example project activity, credit value, token usage, and active time](assets/agent-outcomes-overview.png)
+![Agent Debrief dashboard overview showing example project activity, credit value, token usage, and active time](assets/agent-debrief-overview.png)
 
 ## What you can explore
 
@@ -17,7 +17,7 @@ A local dashboard for exploring GitHub Copilot session usage alongside repositor
 
 ### Models, usage, and tests
 
-![Example model usage, request sources, repository outcomes, and agent activity by hour](assets/agent-outcomes-details.png)
+![Example model usage, request sources, repository outcomes, and agent activity by hour](assets/agent-debrief-details.png)
 
 - View recorded requests, input and output tokens, reasoning tokens, cache reads and cache writes, the cache hit rate, and the average time to the first token by model. Cache tokens are already included in input; do not add them again. Reasoning is shown separately and is not added to totals.
 - See who started the work as a share of credit value: your prompts, the main agent, subagents, or context compaction, and the reasoning effort each request ran at.
@@ -54,28 +54,28 @@ From this checkout:
 node --experimental-strip-types scripts\copilot-board.mjs
 ```
 
-Open the printed file in a browser or the GitHub Copilot app's browser panel. Run the command again and refresh the page to update the snapshot. The default output is `~/.config/agent-outcomes/copilot-board.html`. An older board at the previous location is not updated or removed.
+Open the printed file in a browser or the GitHub Copilot app's browser panel. Run the command again and refresh the page to update the snapshot. The default output is `~/.config/agent-debrief/copilot-board.html`. Older boards at `~/.config/agent-outcomes/` and `~/.config/ponytail/` are not updated or removed.
 
-The included dashboard skill is named `agent-outcomes`; `ponytail-board` remains available as a compatibility alias.
+The included dashboard skill is named `agent-debrief`; `agent-outcomes` and `ponytail-board` remain available as compatibility aliases.
 
 ### Add repository outcomes (optional)
 
 In PowerShell, point to your local ProjectStatusPromoter checkout before generating the board:
 
 ```powershell
-$env:AGENT_OUTCOMES_REPO = 'C:\path\to\ProjectStatusPromoter'
+$env:AGENT_DEBRIEF_REPO = 'C:\path\to\ProjectStatusPromoter'
 node --experimental-strip-types scripts\copilot-board.mjs
 ```
 
-The default ref is `origin/data`. Set `AGENT_OUTCOMES_REF` to another **existing local ref** if needed. Add `--fetch` to run `git fetch` for that remote-tracking ref first; if the fetch fails, the board warns and uses the snapshot already on disk.
+The default ref is `origin/data`. Set `AGENT_DEBRIEF_REF` to another **existing local ref** if needed. Add `--fetch` to run `git fetch` for that remote-tracking ref first; if the fetch fails, the board warns and uses the snapshot already on disk.
 
 ```powershell
 node --experimental-strip-types scripts\copilot-board.mjs --fetch
 ```
 
-The previous `PONYTAIL_OUTCOMES_REPO` and `PONYTAIL_OUTCOMES_REF` names remain supported with a deprecation warning; the new names take precedence. The dashboard reads aggregate counts and coverage, not commit messages or pull request titles. Outcome dates follow the source ledger, while the board's days and hours use local time.
+The previous `AGENT_OUTCOMES_REPO` and `AGENT_OUTCOMES_REF` names, and the older `PONYTAIL_OUTCOMES_REPO` and `PONYTAIL_OUTCOMES_REF` names, remain supported with a deprecation warning; the new names take precedence. The dashboard reads aggregate counts and coverage, not commit messages or pull request titles. Outcome dates follow the source ledger, while the board's days and hours use local time.
 
-See [installation and data details](INSTALL.md#agent-outcomes-local-copilot-board) for more information.
+See [installation and data details](INSTALL.md#agent-debrief-local-copilot-board) for more information.
 
 ## Privacy and limitations
 
@@ -91,6 +91,6 @@ The inherited Ponytail plugin package is marked private to prevent accidentally 
 
 ## Credits
 
-Agent Outcomes builds on [Ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert. Thanks for the awesome skill and the original dashboard that helped make this project possible. The included Ponytail plugin and commands remain available for compatibility; its original documentation is preserved in [README-PONYTAIL.md](README-PONYTAIL.md).
+Agent Debrief builds on [Ponytail](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert. Thanks for the awesome skill and the original dashboard that helped make this project possible. The included Ponytail plugin and commands remain available for compatibility; its original documentation is preserved in [README-PONYTAIL.md](README-PONYTAIL.md).
 
 The original MIT copyright and permission notice remains in [LICENSE](LICENSE).

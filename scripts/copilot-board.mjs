@@ -284,17 +284,20 @@ export function copilotBoard(history, now = Date.now()) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
   const file = path.join(homedir(), '.copilot', 'session-store.db')
-  const output = path.join(homedir(), '.config', 'agent-outcomes', 'copilot-board.html')
+  const output = path.join(homedir(), '.config', 'agent-debrief', 'copilot-board.html')
+  // The first variable that is set wins, even when empty, so an empty current name still turns off the deprecated ones.
+  const setName = suffix => ['AGENT_DEBRIEF_', 'AGENT_OUTCOMES_', 'PONYTAIL_OUTCOMES_'].map(prefix => prefix + suffix).find(name => process.env[name] !== undefined)
   try {
     const history = readHistory(file)
-    const repo = process.env.AGENT_OUTCOMES_REPO ?? process.env.PONYTAIL_OUTCOMES_REPO
-    const ref = process.env.AGENT_OUTCOMES_REF ?? process.env.PONYTAIL_OUTCOMES_REF
+    const repoName = setName('REPO')
+    const refName = setName('REF')
+    const repo = repoName && process.env[repoName]
+    const ref = refName && process.env[refName]
     const fetching = process.argv.includes('--fetch')
-    if (fetching && !repo) console.warn('--fetch has no effect without AGENT_OUTCOMES_REPO.')
+    if (fetching && !repo) console.warn('--fetch has no effect without AGENT_DEBRIEF_REPO.')
     if (repo) {
-      if ((process.env.AGENT_OUTCOMES_REPO === undefined && process.env.PONYTAIL_OUTCOMES_REPO) ||
-          (process.env.AGENT_OUTCOMES_REF === undefined && process.env.PONYTAIL_OUTCOMES_REF)) {
-        console.warn('PONYTAIL_OUTCOMES_REPO and PONYTAIL_OUTCOMES_REF are deprecated; use AGENT_OUTCOMES_REPO and AGENT_OUTCOMES_REF.')
+      if ([repoName, refName].some(name => name && !name.startsWith('AGENT_DEBRIEF_') && process.env[name])) {
+        console.warn('AGENT_OUTCOMES_* and PONYTAIL_OUTCOMES_* variables are deprecated; use AGENT_DEBRIEF_REPO and AGENT_DEBRIEF_REF.')
       }
       let fetched = false
       if (fetching) {

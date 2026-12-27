@@ -1,4 +1,4 @@
-> Archived Ponytail plugin documentation. Agent Outcomes documentation is in [README.md](README.md).
+> Archived Ponytail plugin documentation. Agent Debrief documentation is in [README.md](README.md).
 
 <p align="center">
   <picture>
